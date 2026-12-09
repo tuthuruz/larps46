@@ -9,8 +9,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - run: bash gradlew build
+      - name: compilar
+        run: |
+          if ls *.zip >/dev/null 2>&1; then unzip -o -q "$(ls -t *.zip | head -n 1)" -d projeto; cd projeto; fi
+          G=$(find . -name gradlew | head -n 1)
+          if [ -z "$G" ]; then echo "Faltam os arquivos do projeto"; ls -R; exit 1; fi
+          cd "$(dirname "$G")"
+          bash gradlew build
       - uses: actions/upload-artifact@v4
         with:
           name: mod
-          path: build/libs/*.jar
+          path: "**/build/libs/*.jar"
